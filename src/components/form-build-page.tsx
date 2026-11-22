@@ -44,19 +44,12 @@ const pickers: Record<string, ComponentType<YearPickerProps>> = {
   "drop-the-cake": BirthdayPlinko,
 };
 
-export function FormBuildPage({
-  experiment,
-  creator,
-}: {
-  experiment: FormExperiment;
-  creator: boolean;
-}) {
+export function FormBuildPage({ experiment }: { experiment: FormExperiment }) {
   const Picker = pickers[experiment.slug];
   if (!Picker) return null;
 
   return (
     <BuildExperience
-      creator={creator}
       title={experiment.title}
       description={experiment.description}
       backHref="/form"

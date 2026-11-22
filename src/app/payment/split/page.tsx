@@ -2,7 +2,6 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { PaymentSplit } from "@/components/payment-split";
 import { BuildExperience } from "@/components/build-experience";
 import { getBuildByPath } from "@/lib/builds";
-import { isCreatorMode } from "@/lib/creator";
 
 const build = getBuildByPath("payment/split")!;
 
@@ -12,16 +11,9 @@ export const metadata = pageMetadata({
   path: "/payment/split",
 });
 
-type PageProps = {
-  searchParams: Promise<{ creator?: string | string[] }>;
-};
-
-export default async function PaymentSplitPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-
+export default function PaymentSplitPage() {
   return (
     <BuildExperience
-      creator={isCreatorMode(params.creator)}
       creatorSame
       title={build.title}
       description={build.description}

@@ -2,7 +2,6 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { OtherFileCompressorTwo } from "@/components/other-file-compressor-two";
 import { BuildExperience } from "@/components/build-experience";
 import { getBuildByPath } from "@/lib/builds";
-import { isCreatorMode } from "@/lib/creator";
 
 const build = getBuildByPath("other/file-compressor-2")!;
 
@@ -12,18 +11,9 @@ export const metadata = pageMetadata({
   path: "/other/file-compressor-2",
 });
 
-type PageProps = {
-  searchParams: Promise<{ creator?: string | string[] }>;
-};
-
-export default async function OtherFileCompressorTwoPage({
-  searchParams,
-}: PageProps) {
-  const params = await searchParams;
-
+export default function OtherFileCompressorTwoPage() {
   return (
     <BuildExperience
-      creator={isCreatorMode(params.creator)}
       creatorSame
       title={build.title}
       description={build.description}

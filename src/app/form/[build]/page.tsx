@@ -2,11 +2,9 @@ import { notFound } from "next/navigation";
 import { FormBuildPage } from "@/components/form-build-page";
 import { pageMetadata } from "@/lib/page-metadata";
 import { formExperiments, formSlugs, getBuildByPath } from "@/lib/builds";
-import { isCreatorMode } from "@/lib/creator";
 
 type PageProps = {
   params: Promise<{ build: string }>;
-  searchParams: Promise<{ creator?: string | string[] }>;
 };
 
 export function generateStaticParams() {
@@ -24,19 +22,10 @@ export async function generateMetadata({ params }: PageProps) {
   });
 }
 
-export default async function FormBuildRoute({
-  params,
-  searchParams,
-}: PageProps) {
+export default async function FormBuildRoute({ params }: PageProps) {
   const { build } = await params;
   const experiment = formExperiments.find((item) => item.slug === build);
   if (!experiment) notFound();
-  const query = await searchParams;
 
-  return (
-    <FormBuildPage
-      experiment={experiment}
-      creator={isCreatorMode(query.creator)}
-    />
-  );
+  return <FormBuildPage experiment={experiment} />;
 }

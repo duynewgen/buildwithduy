@@ -1,12 +1,12 @@
 "use client";
 
-import type { ComponentType, ReactNode } from "react";
+import { Suspense, type ComponentType, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { BuildShell } from "@/components/build-shell";
 import { CreatorMode } from "@/components/creator-mode";
-import type { YearPickerProps } from "@/lib/creator";
+import { isCreatorMode, type YearPickerProps } from "@/lib/creator";
 
 type BuildExperienceProps = {
-  creator: boolean;
   title: string;
   description: string;
   backHref?: string;
@@ -32,8 +32,26 @@ type BuildExperienceProps = {
  * Form builds with a YearPicker use the interest form and a year-only picker.
  * `?creator=true` adds the start-year filming control.
  * Other builds use BuildShell; creatorSame hides the title for filming.
+ *
+ * `?creator=` is read in the browser, not on the server, so build pages stay
+ * static (no function invocation per visit). The prerendered HTML is the
+ * normal view; creator mode swaps in after hydration.
  */
-export function BuildExperience({
+export function BuildExperience(props: BuildExperienceProps) {
+  return (
+    <Suspense fallback={<BuildExperienceView {...props} creator={false} />}>
+      <BuildExperienceFromUrl {...props} />
+    </Suspense>
+  );
+}
+
+function BuildExperienceFromUrl(props: BuildExperienceProps) {
+  const searchParams = useSearchParams();
+  const creator = isCreatorMode(searchParams.getAll("creator"));
+  return <BuildExperienceView {...props} creator={creator} />;
+}
+
+function BuildExperienceView({
   creator,
   title,
   description,
@@ -47,7 +65,7 @@ export function BuildExperience({
   alignTop = false,
   fullBleed = false,
   children,
-}: BuildExperienceProps) {
+}: BuildExperienceProps & { creator: boolean }) {
   if (creator && creatorSame) {
     return (
       <BuildShell

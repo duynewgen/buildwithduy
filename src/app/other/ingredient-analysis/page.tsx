@@ -2,7 +2,6 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { OtherMealAnalysis } from "@/components/other-food-scanner";
 import { BuildExperience } from "@/components/build-experience";
 import { getBuildByPath } from "@/lib/builds";
-import { isCreatorMode } from "@/lib/creator";
 
 const build = getBuildByPath("other/ingredient-analysis")!;
 
@@ -12,16 +11,9 @@ export const metadata = pageMetadata({
   path: "/other/ingredient-analysis",
 });
 
-type PageProps = {
-  searchParams: Promise<{ creator?: string | string[] }>;
-};
-
-export default async function OtherIngredientAnalysisPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-
+export default function OtherIngredientAnalysisPage() {
   return (
     <BuildExperience
-      creator={isCreatorMode(params.creator)}
       creatorSame
       title={build.title}
       description={build.description}

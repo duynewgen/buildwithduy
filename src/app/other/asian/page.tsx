@@ -2,7 +2,6 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { OtherAsian } from "@/components/other-asian";
 import { BuildExperience } from "@/components/build-experience";
 import { getBuildByPath } from "@/lib/builds";
-import { isCreatorMode } from "@/lib/creator";
 
 const build = getBuildByPath("other/asian")!;
 
@@ -12,16 +11,9 @@ export const metadata = pageMetadata({
   path: "/other/asian",
 });
 
-type PageProps = {
-  searchParams: Promise<{ creator?: string | string[] }>;
-};
-
-export default async function OtherAsianPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-
+export default function OtherAsianPage() {
   return (
     <BuildExperience
-      creator={isCreatorMode(params.creator)}
       creatorSame
       title={build.title}
       description={build.description}
