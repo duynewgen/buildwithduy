@@ -324,6 +324,11 @@ export const builds: Build[] = [
     title: "google ai name, part 2",
     description: "ask gemini, pick a star sign.",
   },
+  {
+    path: "other/timer",
+    title: "timer",
+    description: "a flip clock where you set how long a second lasts.",
+  },
 ];
 
 export function buildHref(build: Build) {

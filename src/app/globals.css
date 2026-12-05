@@ -359,3 +359,22 @@
     transform: translate(var(--split-x), var(--split-y)) scale(0.92);
   }
 }
+
+/* timer: the old top half folds down, then the new bottom half falls into place */
+@keyframes timer-flap-top {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes timer-flap-bottom {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
