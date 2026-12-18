@@ -16,3 +16,14 @@ so, hope you'll find them enjoyable and entertaining :)
 lmao those are just dumb builds, again. no mcp, no connector, no whatever.
 
 just visit, play around, and enjoy, and who knows maybe in the future i might create some api so you guys can add these things to your own sites or services???
+
+### run it on your own computer
+
+```bash
+git clone https://github.com/duynewgen/buildwithduy.git
+cd buildwithduy
+npm install
+npm run dev
+```
+
+no keys needed. open http://localhost:3000 and play around.
