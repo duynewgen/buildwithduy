@@ -20,6 +20,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function OtherTimer() {
   const [mode, setMode] = useState<Mode>("up");
   const [duration, setDuration] = useState(DEFAULT_DURATION);
+  // where count up starts from
+  const [upStart, setUpStart] = useState(0);
   const [value, setValue] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(SPEED_DEFAULT);
@@ -67,7 +69,7 @@ export function OtherTimer() {
     return () => cancelAnimationFrame(frame);
   }, [running]);
 
-  const startValue = mode === "down" ? duration : 0;
+  const startValue = mode === "down" ? duration : upStart;
 
   const toggle = useCallback(() => {
     if (running) {
@@ -76,9 +78,9 @@ export function OtherTimer() {
     }
     // a finished countdown starts over from the top
     if (mode === "down" && value === 0) setValue(duration);
-    if (mode === "up" && value === MAX_SECONDS) setValue(0);
+    if (mode === "up" && value === MAX_SECONDS) setValue(upStart);
     setRunning(true);
-  }, [running, mode, value, duration]);
+  }, [running, mode, value, duration, upStart]);
 
   const reset = useCallback(() => {
     setRunning(false);
@@ -88,15 +90,16 @@ export function OtherTimer() {
   function switchMode(next: Mode) {
     setMode(next);
     setRunning(false);
-    setValue(next === "down" ? duration : 0);
+    setValue(next === "down" ? duration : upStart);
   }
 
-  function changeDuration(minutes: number, seconds: number) {
+  function changeStartTime(minutes: number, seconds: number) {
     const total = Math.min(
       MAX_SECONDS,
       Math.max(0, Math.floor(minutes) * 60 + Math.floor(seconds)),
     );
-    setDuration(total);
+    if (mode === "down") setDuration(total);
+    else setUpStart(total);
     if (!running) setValue(total);
   }
 
@@ -156,7 +159,10 @@ export function OtherTimer() {
     };
   }, [settingsOpen]);
 
-  const minutes = Math.floor(value / 60);
+  // from 1 hour on the clock reads h:mm:ss, with a third card for the hours
+  const hours = Math.floor(value / 3600);
+  const minutes =
+    hours > 0 ? Math.floor((value % 3600) / 60) : Math.floor(value / 60);
   const seconds = value % 60;
   // a flip has to finish before the next one starts
   const flipMs = Math.min(600, ms * 0.85);
@@ -169,11 +175,16 @@ export function OtherTimer() {
     <div className="flex h-full w-full flex-col bg-black font-sans text-white">
       <div className="flex min-h-0 flex-1 items-center justify-center px-4 pt-8">
         <div
-          className="flex gap-[0.07em] text-[min(24vw,36vh)] leading-none font-semibold tabular-nums"
+          className={`flex gap-[0.07em] leading-none font-semibold tabular-nums ${
+            hours > 0 ? "text-[min(16vw,32vh)]" : "text-[min(24vw,36vh)]"
+          }`}
           aria-live="off"
           role="timer"
-          aria-label={`${minutes} minutes ${seconds} seconds`}
+          aria-label={`${hours > 0 ? `${hours} ${hours === 1 ? "hour" : "hours"} ` : ""}${minutes} minutes ${seconds} seconds`}
         >
+          {hours > 0 ? (
+            <FlipCard value={String(hours)} flipMs={flipMs} />
+          ) : null}
           <FlipCard value={pad(minutes)} flipMs={flipMs} />
           <FlipCard value={pad(seconds)} flipMs={flipMs} />
         </div>
@@ -237,46 +248,47 @@ export function OtherTimer() {
               ))}
             </div>
 
-            {mode === "down" ? (
-              <>
-                <p className="mt-4 mb-2 text-xs text-zinc-500">Count down from</p>
-                <div className="flex items-center gap-1 rounded-full border border-zinc-800 bg-black px-4 py-1.5">
-                  <label className="sr-only" htmlFor="timer-minutes">
-                    Minutes
-                  </label>
-                  <input
-                    id="timer-minutes"
-                    type="number"
-                    min={0}
-                    max={999}
-                    value={Math.floor(duration / 60)}
-                    onChange={(event) =>
-                      changeDuration(Number(event.target.value) || 0, duration % 60)
-                    }
-                    className="w-12 bg-transparent text-right text-zinc-100 tabular-nums outline-none"
-                  />
-                  <span>:</span>
-                  <label className="sr-only" htmlFor="timer-seconds">
-                    Seconds
-                  </label>
-                  <input
-                    id="timer-seconds"
-                    type="number"
-                    min={0}
-                    max={59}
-                    value={pad(duration % 60)}
-                    onChange={(event) =>
-                      changeDuration(
-                        Math.floor(duration / 60),
-                        Math.min(59, Number(event.target.value) || 0),
-                      )
-                    }
-                    className="w-9 bg-transparent text-zinc-100 tabular-nums outline-none"
-                  />
-                  <span className="ml-auto text-xs text-zinc-500">min : sec</span>
-                </div>
-              </>
-            ) : null}
+            <p className="mt-4 mb-2 text-xs text-zinc-500">
+              {mode === "down" ? "Count down from" : "Start counting from"}
+            </p>
+            <div className="flex items-center gap-1 rounded-full border border-zinc-800 bg-black px-4 py-1.5">
+              <label className="sr-only" htmlFor="timer-minutes">
+                Minutes
+              </label>
+              <input
+                id="timer-minutes"
+                type="number"
+                min={0}
+                max={999}
+                value={Math.floor(startValue / 60)}
+                onChange={(event) =>
+                  changeStartTime(
+                    Number(event.target.value) || 0,
+                    startValue % 60,
+                  )
+                }
+                className="w-12 bg-transparent text-right text-zinc-100 tabular-nums outline-none"
+              />
+              <span>:</span>
+              <label className="sr-only" htmlFor="timer-seconds">
+                Seconds
+              </label>
+              <input
+                id="timer-seconds"
+                type="number"
+                min={0}
+                max={59}
+                value={pad(startValue % 60)}
+                onChange={(event) =>
+                  changeStartTime(
+                    Math.floor(startValue / 60),
+                    Math.min(59, Number(event.target.value) || 0),
+                  )
+                }
+                className="w-9 bg-transparent text-zinc-100 tabular-nums outline-none"
+              />
+              <span className="ml-auto text-xs text-zinc-500">min : sec</span>
+            </div>
 
             <div className="mt-4 mb-2 flex items-baseline justify-between text-xs text-zinc-500">
               <label htmlFor="timer-speed">1 second lasts</label>
